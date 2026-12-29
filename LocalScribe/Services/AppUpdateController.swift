@@ -68,6 +68,7 @@ final class AppUpdateController {
     @ObservationIgnored private let manifestFetcher: UpdateManifestFetcher
     @ObservationIgnored private let updatePreparer: UpdatePreparer
     @ObservationIgnored private var automaticUpdateTask: Task<Void, Never>?
+    @ObservationIgnored private var installProcess: Process?
 
     init(
         defaults: UserDefaults = .standard,
@@ -215,12 +216,30 @@ final class AppUpdateController {
 
     func installAndRelaunch() throws {
         guard let downloadedAppURL else { throw UpdateError.noDownloadedApp }
-        let scriptURL = try makeInstallScript(newAppURL: downloadedAppURL)
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/bin/zsh")
-        process.arguments = [scriptURL.path, Bundle.main.bundleURL.path, downloadedAppURL.path]
-        try process.run()
+        // Quitting can take a while; a second click must not start a second installer.
+        if installProcess?.isRunning != true {
+            let scriptURL = try makeInstallScript()
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/bin/zsh")
+            process.arguments = [
+                scriptURL.path,
+                Bundle.main.bundleURL.path,
+                downloadedAppURL.path,
+                String(ProcessInfo.processInfo.processIdentifier)
+            ]
+            try process.run()
+            installProcess = process
+        }
+        Self.allowTermination(of: NSApp.windows)
         NSApp.terminate(nil)
+    }
+
+    /// By default, AppKit ignores a quit request while any window shows a sheet or alert, such as the
+    /// main window's own update prompt when the user installs from Settings.
+    static func allowTermination(of windows: [NSWindow]) {
+        for window in windows {
+            window.attachedSheet?.preventsApplicationTerminationWhenModal = false
+        }
     }
 
     func reset() {
@@ -267,16 +286,23 @@ final class AppUpdateController {
         return target
     }
 
-    private func makeInstallScript(newAppURL: URL) throws -> URL {
-        let scriptURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("install-localscribe-\(UUID().uuidString).zsh")
-        let script = """
+    /// Replaces the app only after the running copy has quit. If it never quits, nothing changes.
+    /// The app itself gives up waiting for unfinished work after 45 seconds.
+    nonisolated static func installScript(exitTimeout: Int = 60) -> String {
+        """
         #!/bin/zsh
         set -euo pipefail
         current="$1"
         replacement="$2"
+        running="$3"
         backup="${current}.previous"
-        sleep 1
+        while kill -0 "$running" 2>/dev/null; do
+          if (( SECONDS >= \(exitTimeout) )); then
+            rm -f "$0"
+            exit 1
+          fi
+          sleep 0.2
+        done
         rm -rf "$backup"
         if [[ -d "$current" ]]; then
           mv "$current" "$backup"
@@ -289,7 +315,12 @@ final class AppUpdateController {
         rm -rf "$(dirname "$replacement")"
         rm -f "$0"
         """
-        try script.write(to: scriptURL, atomically: true, encoding: .utf8)
+    }
+
+    private func makeInstallScript() throws -> URL {
+        let scriptURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("install-localscribe-\(UUID().uuidString).zsh")
+        try Self.installScript().write(to: scriptURL, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptURL.path)
         return scriptURL
     }
