@@ -88,6 +88,16 @@ $LS --cli burn --video input.mp4 --subtitles input.srt --output subtitled.mp4
 
 Recognition and translation run on the Mac. Recognition audio and text processed by Apple Intelligence or built-in Gemma are not uploaded. LM Studio receives text over loopback on the same Mac. OpenAI or DeepSeek receive task text, context, and instructions only after you select and confirm them. API keys are stored in the local, non-synchronizing Keychain.
 
-Other network access is used for on-demand model downloads, update checks and downloads, and opening external documentation. Apple Speech, Apple Translation, and Apple Intelligence may need system-managed assets to be ready before use.
+Other network access is used for on-demand model downloads, update checks and downloads, anonymous counting, and opening external documentation. Apple Speech, Apple Translation, and Apple Intelligence may need system-managed assets to be ready before use.
 
 The updater checks at launch and every six hours, reads `update.json` from the latest GitHub Release, verifies the ZIP's SHA-256, bundle identifier, and version, and asks before replacing the app. Automatic update checks can be turned off in Settings.
+
+### Anonymous counting
+
+Starting with 1.9.0 (build 46), LocalScribe counts how many Macs use it. The totals are public on the [LocalScribe website](https://lixinchen.ca/docs/localscribe/) once enough Macs have been counted.
+
+- **What is sent:** one anonymous ID, a SHA-256 hash of a fixed prefix and the Mac's hardware UUID. The UUID itself, the app and macOS versions, your languages, and your content are not sent.
+- **When:** once per calendar month (UTC), after a LocalScribe window opens. If that fails, the app tries again six hours later or at the next launch. The command line never sends it.
+- **What is stored:** the server keeps the ID and the latest month it was seen, with no end date, plus monthly totals. The ID stays the same for a Mac, so the same Mac is not counted twice.
+- **IP addresses:** they are not stored with the ID. As with any visit to the website, the server's access logs record the IP address, time, and request path, but not the ID.
+- **Turning it off:** use **Settings > General > Anonymous Counting**. It is on by default. Turning it off stops all further sending; an ID that was already counted is kept.

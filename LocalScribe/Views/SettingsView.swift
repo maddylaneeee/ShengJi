@@ -18,6 +18,7 @@ struct SettingsView: View {
     @State private var isShowingAIConfiguration = false
     @State private var isConfirmingGemma = false
     @State private var engine = AIEngineController.shared
+    @State private var usageCounter = UsageCounter.shared
     @State private var nllbModelManager = NLLBModelManager()
     @AppStorage("EnableGemma") private var enableGemma = !GemmaHardwareSupport.requiresOptIn
     @AppStorage("EnableGemmaE4B") private var enableGemmaE4B = false
@@ -132,6 +133,14 @@ struct SettingsView: View {
                         get: { launchesAtLogin },
                         set: updateLaunchAtLogin
                     ))
+                    Toggle(isOn: Binding(
+                        get: { usageCounter.isEnabled },
+                        set: { usageCounter.setEnabled($0) }
+                    )) {
+                        Text("匿名计数")
+                        Text("每月发送一次匿名编号，只用来统计有多少台 Mac 在使用声迹。")
+                    }
+                    webButton("查看匿名计数说明", url: AppInfo.usageCountDetailsURL, symbol: "hand.raised")
                     Button("在 Finder 中显示应用", systemImage: "folder") {
                         NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
                     }

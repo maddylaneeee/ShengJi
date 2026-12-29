@@ -1,5 +1,11 @@
 # LocalScribe 1.9.0
 
+## New in build 46
+
+- LocalScribe now counts how many Macs use it. Once a month, it sends one anonymous ID: a one-way hash of the Mac's hardware UUID. It does not send the UUID, app or macOS version, languages, or any content, and the command line never sends it. The server's access logs record IP addresses, as with any website visit, but not the ID.
+- Counting is on by default. To turn it off, go to **Settings > General > Anonymous Counting**. See [what is sent and stored](https://github.com/maddylaneeee/ShengJi/blob/main/Documentation/USAGE.md#anonymous-counting).
+- Everything else is the same as build 45. The notes below cover version 1.9.0.
+
 ## Apple Intelligence
 
 - On Macs running macOS 26 or later with Apple Intelligence turned on, translation, proofreading, refinement, and summaries now use the built-in on-device Apple Intelligence model. No model download is needed, and the interface and live streaming output work as before.

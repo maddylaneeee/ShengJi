@@ -39,6 +39,7 @@ struct LocalScribeApp: App {
                     }
                     if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil && ProcessInfo.processInfo.environment["LOCALSCRIBE_TEST_DATA_ROOT"] == nil {
                         updateController.startAutomaticUpdates()
+                        UsageCounter.shared.start()
                     }
                 }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in

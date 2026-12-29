@@ -61,7 +61,7 @@ Recognition choices are Apple Speech, Whisper, SenseVoice, and NVIDIA Parakeet. 
 - Live-caption translation is currently disabled; translation after transcription is available.
 - Microphone input requires microphone permission; Mac audio requires Screen & System Audio Recording permission. System language and AI resources may need to download before use.
 
-Recognition runs on your Mac and does not upload original audio or video. Translation and built-in AI also run locally. Only when you choose a cloud AI service and consent does LocalScribe send task text, context, and instructions to that provider; API usage may incur charges. Keys stay in this Mac's non-synchronizing Keychain. See [privacy and updates](Documentation/USAGE.md#privacy-and-updates).
+Recognition runs on your Mac and does not upload original audio or video. Translation and built-in AI also run locally. Only when you choose a cloud AI service and consent does LocalScribe send task text, context, and instructions to that provider; API usage may incur charges. Keys stay in this Mac's non-synchronizing Keychain. Once a month, LocalScribe also sends an anonymous ID used only to count Macs; you can turn this off in Settings > General. See [privacy and updates](Documentation/USAGE.md#privacy-and-updates).
 
 ## Guides and feedback
 

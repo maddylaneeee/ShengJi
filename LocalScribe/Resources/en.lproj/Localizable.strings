@@ -179,6 +179,9 @@
 "版本 %@ (%@)" = "Version %@ (%@)";
 "生成译文" = "Generate Translation";
 "登录时自动启动声迹" = "Launch LocalScribe at Login";
+"匿名计数" = "Anonymous Counting";
+"每月发送一次匿名编号，只用来统计有多少台 Mac 在使用声迹。" = "Sends an anonymous ID once a month, only to count how many Macs use LocalScribe.";
+"查看匿名计数说明" = "About Anonymous Counting";
 "目标语言" = "Target Language";
 "目标语言与原文相同" = "Target language matches the source language";
 "相关文档" = "Documentation";
