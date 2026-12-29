@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 @testable import LocalScribe
 
@@ -69,6 +70,53 @@ final class AppUpdateControllerTests: XCTestCase {
         XCTAssertEqual(prepareCount, 0)
     }
 
+    func testOpenSheetDoesNotBlockQuittingForAnUpdate() {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: .titled, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let sheet = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 200, height: 100), styleMask: .titled, backing: .buffered, defer: false)
+        sheet.isReleasedWhenClosed = false
+        window.beginSheet(sheet)
+        XCTAssertEqual(window.attachedSheet, sheet)
+        XCTAssertTrue(sheet.preventsApplicationTerminationWhenModal)
+
+        AppUpdateController.allowTermination(of: [window])
+
+        XCTAssertFalse(sheet.preventsApplicationTerminationWhenModal)
+        window.endSheet(sheet)
+        window.close()
+    }
+
+    func testInstallerReplacesTheAppOnlyAfterItQuits() async throws {
+        let install = try InstallerFixture()
+        defer { install.remove() }
+        let running = try install.launch("/bin/sleep", ["2"])
+        let installer = try install.runInstaller(waitingFor: running)
+
+        try await Task.sleep(for: .seconds(1))
+        XCTAssertEqual(try install.installedVersion(), "old")
+
+        installer.waitUntilExit()
+        XCTAssertFalse(running.isRunning)
+        XCTAssertEqual(installer.terminationStatus, 0)
+        XCTAssertEqual(try install.installedVersion(), "new")
+        XCTAssertTrue(install.didOpenApp)
+        XCTAssertFalse(install.hasBackup)
+    }
+
+    func testInstallerChangesNothingWhenTheAppKeepsRunning() throws {
+        let install = try InstallerFixture()
+        defer { install.remove() }
+        let running = try install.launch("/bin/sleep", ["30"])
+        defer { running.terminate() }
+
+        let installer = try install.runInstaller(waitingFor: running, exitTimeout: 1)
+        installer.waitUntilExit()
+
+        XCTAssertNotEqual(installer.terminationStatus, 0)
+        XCTAssertEqual(try install.installedVersion(), "old")
+        XCTAssertFalse(install.didOpenApp)
+    }
+
     private var newerManifest: AppUpdateManifest {
         AppUpdateManifest(
             version: "9.0.0",
@@ -88,4 +136,49 @@ final class AppUpdateControllerTests: XCTestCase {
         defaults.removePersistentDomain(forName: suiteName)
         return defaults
     }
+}
+
+/// A fake installed app and update in a temporary folder, with `open` replaced so nothing launches.
+private struct InstallerFixture {
+    private let root: URL
+    private var current: URL { root.appendingPathComponent("Installed/Test.app") }
+    private var replacement: URL { root.appendingPathComponent("Update/Test.app") }
+    private var openMarker: URL { root.appendingPathComponent("opened") }
+
+    init() throws {
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("InstallerFixture-\(UUID().uuidString)")
+        for (app, version) in [(current, "old"), (replacement, "new")] {
+            try FileManager.default.createDirectory(at: app, withIntermediateDirectories: true)
+            try version.write(to: app.appendingPathComponent("version"), atomically: true, encoding: .utf8)
+        }
+        let bin = root.appendingPathComponent("bin")
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        let open = bin.appendingPathComponent("open")
+        try "#!/bin/sh\ntouch '\(openMarker.path)'\n".write(to: open, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: open.path)
+    }
+
+    var didOpenApp: Bool { FileManager.default.fileExists(atPath: openMarker.path) }
+    var hasBackup: Bool { FileManager.default.fileExists(atPath: current.path + ".previous") }
+
+    func installedVersion() throws -> String {
+        try String(contentsOf: current.appendingPathComponent("version"), encoding: .utf8)
+    }
+
+    func launch(_ path: String, _ arguments: [String]) throws -> Process {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: path)
+        process.arguments = arguments
+        process.environment = ["PATH": root.appendingPathComponent("bin").path + ":/usr/bin:/bin"]
+        try process.run()
+        return process
+    }
+
+    func runInstaller(waitingFor running: Process, exitTimeout: Int = 60) throws -> Process {
+        let script = root.appendingPathComponent("install.zsh")
+        try AppUpdateController.installScript(exitTimeout: exitTimeout).write(to: script, atomically: true, encoding: .utf8)
+        return try launch("/bin/zsh", [script.path, current.path, replacement.path, String(running.processIdentifier)])
+    }
+
+    func remove() { try? FileManager.default.removeItem(at: root) }
 }

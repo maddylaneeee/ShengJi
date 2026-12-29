@@ -1,5 +1,10 @@
 # LocalScribe 1.9.0
 
+## New in build 47
+
+- Fixed an update started from **Settings > Updates** leaving the old version running. LocalScribe now quits even if another window shows a prompt, and the app is replaced only after the old version has quit.
+- The fix applies to updates installed from build 47 onward. If build 45 or 46 is still running after you update, quit LocalScribe and open it again.
+
 ## New in build 46
 
 - LocalScribe now counts how many Macs use it. Once a month, it sends one anonymous ID: a one-way hash of the Mac's hardware UUID. It does not send the UUID, app or macOS version, languages, or any content, and the command line never sends it. The server's access logs record IP addresses, as with any website visit, but not the ID.
