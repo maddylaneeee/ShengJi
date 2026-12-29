@@ -23,6 +23,8 @@ enum AppInfo {
         string: "https://github.com/maddylaneeee/ShengJi/releases/latest/download/update.json"
     )!
 
+    static let usageCountURL = URL(string: "https://lixinchen.ca/api/localscribe/count")!
+    static let usageCountDetailsURL = URL(string: "https://lixinchen.ca/docs/localscribe/#privacy")!
     static let documentationURL = URL(string: "https://lixinchen.ca/docs/localscribe/")!
     static let acceptanceURL = URL(string: "https://lixinchen.ca/docs/localscribe/acceptance.html")!
     static let sherpaBuildURL = URL(string: "https://lixinchen.ca/docs/localscribe/sherpa-onnx.html")!

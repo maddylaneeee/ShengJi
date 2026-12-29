@@ -88,6 +88,16 @@ $LS --cli burn --video input.mp4 --subtitles input.srt --output subtitled.mp4
 
 识别与翻译在本机运行，识别音频及 Apple 智能或内置 Gemma 处理的文本不会上传。LM Studio 通过同一台 Mac 的回环地址接收文本；只有主动选择 OpenAI 或 DeepSeek 并确认后，才会发送任务文本、上下文和指令。API key 保存在本机不参与同步的 Keychain。
 
-其他联网用途包括按需下载模型、检查与下载更新，以及打开外部文档。Apple Speech、Apple Translation 和 Apple 智能可能需要先准备好由系统管理的资源。
+其他联网用途包括按需下载模型、检查与下载更新、匿名计数，以及打开外部文档。Apple Speech、Apple Translation 和 Apple 智能可能需要先准备好由系统管理的资源。
 
 更新器在启动时和每六小时检查一次，从最新 GitHub Release 读取 `update.json`，验证 ZIP 的 SHA-256、Bundle ID 与版本，在替换 App 前询问。可在设置中关闭自动检查更新。
+
+### 匿名计数
+
+从 1.9.0（build 46）起，声迹会统计有多少台 Mac 在使用。数量足够后，总数会公开显示在[声迹网站](https://lixinchen.ca/docs/localscribe/)。
+
+- **发送内容：** 只有一个匿名编号，即固定前缀加本机硬件 UUID 的 SHA-256 哈希。不发送 UUID 原文、App 与 macOS 版本、界面语言或任何内容。
+- **发送时间：** 打开声迹窗口后，每个自然月（UTC）发送一次。失败时 6 小时后或下次启动再试。命令行从不发送。
+- **服务器保存：** 长期保存该编号和最近活跃月份，以及各月总数。同一台 Mac 的编号不变，因此不会重复计数。
+- **IP 地址：** 不与编号一起保存。与访问网站一样，服务器访问日志会记录 IP、时间和请求路径，但不含编号。
+- **关闭方法：** 在“设置 > 通用 > 匿名计数”中关闭，默认开启。关闭后不再发送，已计入的编号会保留。

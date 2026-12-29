@@ -42,6 +42,7 @@ source_files = %w[
   Services/AppStoragePaths.swift
   Services/AppInfo.swift
   Services/AppUpdateController.swift
+  Services/UsageCounter.swift
   Services/LongTaskStorage.swift
   Services/SpeechModelStore.swift
   Services/WhisperModelManager.swift
@@ -102,6 +103,7 @@ test_target.add_dependency(target)
   TranscriptImportAndEditingTests.swift
   LocalizationTests.swift
   AppUpdateControllerTests.swift
+  UsageCounterTests.swift
   AIServiceTests.swift
   GemmaSafetyTests.swift
   RealtimeAudioSourceTests.swift
